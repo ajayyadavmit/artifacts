@@ -1,0 +1,32 @@
+name: Learn GitHub Actions Artifacts
+
+on:
+  workflow_dispatch:
+
+jobs:
+  generate-report:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Check out the repository files.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Install the requested Python version.
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # 3. Run the Python program. It creates files in output/.
+      - name: Generate reports
+        run: python generate_report.py
+
+      # 4. Upload the output folder as a downloadable artifact.
+      - name: Upload reports as an artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: student-reports
+          path: output/
+          if-no-files-found: error
+          retention-days: 7
