@@ -119,9 +119,8 @@ The downloaded artifact is a ZIP archive. It is not a new commit and does not ad
 | Artifacts | Preserve files produced by a workflow run for later download | PDF, CSV, JSON, test reports |
 | Git commits | Store versioned files in your repository | Updating `leaderboard.json` |
 
-An artifact is useful when you want to retrieve a generated file without adding it to your Git repository.
+An artifact is useful when you want to retrieve a generated file without adding it to your Git repository. Otherwise you have to create an ISSUE and then COMMIT. 
 
-You do not need an artifact just to see the output of `print()`. That output is already available in the workflow logs.
 
 ## 8. What does `retention-days: 7` mean?
 
@@ -255,13 +254,8 @@ After completing the experiment, check whether you can:
 - [ ] Upload only selected files.
 - [ ] Explain the difference between artifacts, workflow logs, and Git commits.
 
-## 13. Official GitHub documentation
+- First run the workflow with artifact uploading enabled. Then remove the upload step and run it again.
 
-- [Store and share data with workflow artifacts](https://docs.github.com/en/actions/using-workflows/storing-workflow-data-as-artifacts)
-- [actions/upload-artifact on GitHub](https://github.com/actions/upload-artifact)
-- [GitHub Actions workflow syntax](https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions)
-- [Manually running a workflow](https://docs.github.com/en/actions/managing-workflow-runs/manually-running-a-workflow)
+- Compare the two workflow runs. You will see that Python executes in both cases, but only the first run provides downloadable generated files.
 
 ---
-
-**Learning objective:** Understand that an artifact is a downloadable package of files generated during a workflow run. It is separate from both the repository's committed files and the workflow's execution logs.
