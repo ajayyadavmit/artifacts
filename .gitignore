@@ -1,0 +1,27 @@
+# Generated reports
+output/
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Python virtual environments
+venv/
+.env/
+.venv/
+env/
+
+# Environment and secret files
+.env
+.env.*
+
+# Downloaded artifact archives
+*.zip
+
+# macOS
+.DS_Store
+
+# IDE and editor settings
+.vscode/
+.idea/

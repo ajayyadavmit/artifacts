@@ -46,6 +46,16 @@ A Python program that creates four files:
 
 The sample data is fictional and is included only for learning.
 
+### `random_generator.py`
+
+A Python program that creates three additional files in `output/`:
+
+| Generated file | What it contains |
+|---|---|
+| `random_password.txt` | Ten random numbers and five generated passwords |
+| `random_password.json` | Random numbers and passwords in JSON format |
+| `random_password.log` | A short record of generation success |
+
 ### `.github/workflows/artifact-demo.yml`
 
 This workflow runs only when you manually start it using the **Run workflow** button. It uploads the complete `output/` folder.
@@ -64,18 +74,6 @@ Important settings:
 | `if-no-files-found: error` | Fails the upload step if the folder has no files |
 | `retention-days: 7` | Keeps the artifact for seven days |
 
-## 4. Set up the GitHub repository
-
-1. Sign in to GitHub.
-2. Create a new repository, for example `github-artifact-demo`.
-3. You can make it public or private.
-4. Add `generate_report.py` to the repository root.
-5. Create the folder `.github/workflows/`.
-6. Add `artifact-demo.yml` inside that folder.
-7. Add this `README.md` to the repository root.
-8. Commit the files to the default branch.
-
-**Important:** GitHub only discovers workflow YAML files placed inside `.github/workflows/`. A YAML file in the repository root will not be treated as a workflow.
 
 ## 5. Run the workflow
 
@@ -87,7 +85,7 @@ Important settings:
 6. Click the green **Run workflow** button.
 7. Wait for the workflow to finish. A successful run displays a green check mark.
 
-If the workflow does not appear, check that the YAML file is committed to `.github/workflows/` on the default branch.
+**Important:** GitHub only discovers workflow YAML files placed inside `.github/workflows/`. A YAML file in the repository root will not be treated as a workflow.
 
 ## 6. Download the artifact
 
@@ -130,13 +128,10 @@ retention-days: 7
 
 This asks GitHub to retain the artifact for seven days. After the retention period, GitHub automatically deletes it.
 
-The allowed retention period is also subject to your repository or organization's GitHub Actions retention settings and plan limits.
-
 Artifacts are not a permanent backup or database. For long-term storage, use a repository commit, release, or suitable external storage service.
 
 ## 9. Experiment with the workflow
 
-After your first successful run, try these small changes.
 
 ### Experiment A: Change the artifact name
 
@@ -154,21 +149,6 @@ name: my-first-artifact
 
 Run the workflow again. The artifact will have the new name.
 
-### Experiment B: Change the retention period
-
-Change:
-
-```yaml
-retention-days: 7
-```
-
-to:
-
-```yaml
-retention-days: 1
-```
-
-The artifact will be retained for one day, subject to GitHub's repository and organization limits.
 
 ### Experiment C: Upload only one file
 
@@ -190,19 +170,9 @@ Now the artifact will contain only the CSV report.
 
 Remove the entire `Upload reports as an artifact` step from the workflow.
 
-Run the workflow again. The Python program will still generate all four files on the runner, but GitHub will not preserve them as a downloadable artifact. You can still inspect the workflow logs.
+Run the workflow again. The Python program will still generate all four files on the runner, but GitHub will not preserve them as a downloadable artifact. 
 
-### Experiment E: Upload multiple selected files
 
-You can use multiple paths:
-
-```yaml
-path: |
-  output/report.csv
-  output/report.json
-```
-
-This uploads only those two files.
 
 ## 10. Common questions
 
@@ -214,9 +184,6 @@ No. Uploading an artifact does not commit the generated files to your repository
 
 Yes. Open the workflow run summary and select the artifact while it is retained.
 
-### Does every GitHub Actions workflow need artifacts?
-
-No. Use artifacts when you need to keep or download generated files. Simple automation that updates repository files, runs checks, or prints results may not need them.
 
 ### Are workflow logs the same as artifacts?
 
@@ -229,33 +196,5 @@ No. The hosted runner is temporary. Files that are not committed or uploaded els
 ### Can I upload PDF, Excel, image, HTML, or ZIP files?
 
 Yes. Artifacts can contain many file types. The `path` setting determines which files are uploaded.
-
-## 11. Troubleshooting
-
-| Problem | What to check |
-|---|---|
-| Workflow is not visible | Confirm the YAML file is in `.github/workflows/` and committed to the default branch |
-| Python file not found | Confirm `generate_report.py` is in the repository root |
-| Artifact upload fails | Check that the Python step completed and created the `output/` folder |
-| No artifact appears | Confirm the upload step ran successfully and inspect its logs |
-| Artifact expired | Check `retention-days` and repository retention limits |
-| Python step fails | Open the workflow run, expand the **Generate reports** step, and read the error |
-
-## 12. Final learning checklist
-
-After completing the experiment, check whether you can:
-
-- [ ] Create a GitHub Actions workflow.
-- [ ] Run a Python script in GitHub Actions.
-- [ ] Generate files in a workflow runner.
-- [ ] Upload a folder using `actions/upload-artifact@v4`.
-- [ ] Find and download an artifact from a workflow run.
-- [ ] Change the artifact name and retention period.
-- [ ] Upload only selected files.
-- [ ] Explain the difference between artifacts, workflow logs, and Git commits.
-
-- First run the workflow with artifact uploading enabled. Then remove the upload step and run it again.
-
-- Compare the two workflow runs. You will see that Python executes in both cases, but only the first run provides downloadable generated files.
 
 ---

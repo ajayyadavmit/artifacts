@@ -18,9 +18,12 @@ jobs:
         with:
           python-version: "3.12"
 
-      # 3. Run the Python program. It creates files in output/.
+      # 3. Run the Python programs. They create files in output/.
       - name: Generate reports
         run: python generate_report.py
+
+      - name: Generate random numbers and passwords
+        run: python random_generator.py
 
       # 4. Upload the output folder as a downloadable artifact.
       - name: Upload reports as an artifact
