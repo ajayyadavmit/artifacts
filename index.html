@@ -1,0 +1,989 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f7f2" />
+    <title>Paperplane | File converter</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.468.0/lucide.min.css"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #202a25;
+        --muted: #6b756f;
+        --paper: #f6f7f2;
+        --white: #fff;
+        --line: #dce2da;
+        --green: #176b4b;
+        --green-dark: #10563b;
+        --green-pale: #e8f2eb;
+        --coral: #e2674f;
+        --shadow: 0 18px 50px rgba(35, 54, 43, 0.08);
+        font-family: "DM Sans", sans-serif;
+        color: var(--ink);
+        background: var(--paper);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        background:
+          radial-gradient(
+            ellipse at 92% 8%,
+            rgba(226, 103, 79, 0.09),
+            transparent 25rem
+          ),
+          radial-gradient(
+            ellipse at 4% 46%,
+            rgba(23, 107, 75, 0.07),
+            transparent 28rem
+          ),
+          var(--paper);
+      }
+      button,
+      input {
+        font: inherit;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      .dropzone:focus-visible {
+        outline: 3px solid rgba(23, 107, 75, 0.38);
+        outline-offset: 3px;
+      }
+      .topbar {
+        height: 76px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 max(28px, calc((100vw - 1060px) / 2));
+        border-bottom: 1px solid rgba(32, 42, 37, 0.08);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        font-size: 15px;
+        font-weight: 700;
+      }
+      .brand-mark {
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        border-radius: 11px;
+        color: white;
+        background: var(--green);
+      }
+      .local-note {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .local-note i {
+        width: 15px;
+        height: 15px;
+        color: var(--green);
+      }
+      main {
+        width: min(100% - 40px, 920px);
+        margin: 56px auto 80px;
+      }
+      .intro {
+        max-width: 640px;
+        margin: 0 auto 34px;
+        text-align: center;
+      }
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 14px;
+        color: var(--green);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .eyebrow::before {
+        content: "";
+        width: 21px;
+        height: 2px;
+        background: var(--coral);
+      }
+      h1 {
+        margin: 0;
+        font:
+          48px/1.05 "DM Serif Display",
+          Georgia,
+          serif;
+        letter-spacing: 0;
+      }
+      .intro p {
+        margin: 14px 0 0;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.65;
+      }
+      .workspace {
+        overflow: hidden;
+        border: 1px solid rgba(32, 42, 37, 0.08);
+        border-radius: 12px;
+        background: var(--white);
+        box-shadow: var(--shadow);
+      }
+      .modebar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--line);
+        background: #fcfcfa;
+      }
+      .mode-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        min-height: 42px;
+        padding: 0 17px;
+        border: 1px solid transparent;
+        border-radius: 7px;
+        color: var(--muted);
+        background: transparent;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .mode-button i {
+        width: 16px;
+        height: 16px;
+      }
+      .mode-button[aria-pressed="true"] {
+        color: var(--green-dark);
+        border-color: #c9ded0;
+        background: var(--green-pale);
+      }
+      .workspace-body {
+        padding: 26px;
+      }
+      .dropzone {
+        min-height: 224px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 25px;
+        border: 1.5px dashed #b9c9bd;
+        border-radius: 8px;
+        text-align: center;
+        background: linear-gradient(135deg, #fbfdf9, #f8faf6);
+        transition:
+          border-color 0.16s ease,
+          background 0.16s ease,
+          transform 0.16s ease;
+        cursor: pointer;
+      }
+      .dropzone.dragging {
+        border-color: var(--green);
+        background: var(--green-pale);
+        transform: scale(1.005);
+      }
+      .upload-symbol {
+        width: 50px;
+        height: 50px;
+        display: grid;
+        place-items: center;
+        margin-bottom: 14px;
+        border-radius: 15px;
+        color: var(--green);
+        background: #e8f2eb;
+      }
+      .upload-symbol i {
+        width: 23px;
+        height: 23px;
+      }
+      .drop-title {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 700;
+      }
+      .drop-subtitle {
+        margin: 7px 0 15px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .browse-button {
+        min-height: 38px;
+        padding: 0 16px;
+        border: 0;
+        border-radius: 6px;
+        color: white;
+        background: var(--green);
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 700;
+        transition: background 0.16s ease;
+      }
+      .browse-button:hover,
+      .convert-button:hover {
+        background: var(--green-dark);
+      }
+      .file-input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        clip-path: inset(50%);
+      }
+      .selected {
+        margin-top: 20px;
+      }
+      .selected-heading,
+      .result-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 9px;
+      }
+      .selected-heading h2,
+      .result-heading h2 {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .text-button {
+        padding: 5px 0;
+        border: 0;
+        color: var(--muted);
+        background: transparent;
+        cursor: pointer;
+        font-size: 11px;
+      }
+      .text-button:hover {
+        color: var(--coral);
+      }
+      .file-list,
+      .result-list {
+        display: grid;
+        gap: 7px;
+      }
+      .file-row,
+      .result-row {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-height: 51px;
+        padding: 8px 11px;
+        border: 1px solid #e8ece6;
+        border-radius: 6px;
+        background: #fff;
+      }
+      .file-icon {
+        width: 32px;
+        height: 32px;
+        display: grid;
+        place-items: center;
+        border-radius: 6px;
+        color: var(--coral);
+        background: #fff0ec;
+        flex: 0 0 auto;
+      }
+      .file-icon i {
+        width: 16px;
+        height: 16px;
+      }
+      .file-meta {
+        min-width: 0;
+        flex: 1;
+      }
+      .file-name {
+        overflow: hidden;
+        color: var(--ink);
+        font-size: 12px;
+        font-weight: 600;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .file-size {
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 10px;
+      }
+      .remove-button {
+        width: 30px;
+        height: 30px;
+        display: grid;
+        place-items: center;
+        border: 0;
+        border-radius: 5px;
+        color: var(--muted);
+        background: transparent;
+        cursor: pointer;
+      }
+      .remove-button:hover {
+        color: var(--coral);
+        background: #fff0ec;
+      }
+      .remove-button i {
+        width: 15px;
+        height: 15px;
+      }
+      .actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-top: 20px;
+      }
+      .limit-note {
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.5;
+      }
+      .convert-button {
+        min-height: 43px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 0 18px;
+        border: 0;
+        border-radius: 6px;
+        color: white;
+        background: var(--green);
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 700;
+        transition:
+          background 0.16s ease,
+          opacity 0.16s ease;
+      }
+      .convert-button:disabled {
+        opacity: 0.46;
+        cursor: not-allowed;
+      }
+      .convert-button i {
+        width: 16px;
+        height: 16px;
+      }
+      .status {
+        min-height: 20px;
+        margin: 14px 0 0;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .status.error {
+        color: #b34332;
+      }
+      .status.success {
+        color: var(--green-dark);
+      }
+      .results {
+        margin-top: 20px;
+        padding-top: 19px;
+        border-top: 1px solid var(--line);
+      }
+      .result-row {
+        min-height: 57px;
+      }
+      .result-check {
+        width: 31px;
+        height: 31px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        color: var(--green);
+        background: var(--green-pale);
+      }
+      .result-check i {
+        width: 15px;
+        height: 15px;
+      }
+      .download-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 9px;
+        border: 1px solid #d5e4d8;
+        border-radius: 5px;
+        color: var(--green-dark);
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .download-link:hover {
+        background: var(--green-pale);
+      }
+      .download-link i {
+        width: 14px;
+        height: 14px;
+      }
+      .privacy {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        max-width: 620px;
+        margin: 22px auto 0;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.55;
+      }
+      .privacy i {
+        width: 15px;
+        height: 15px;
+        margin-top: 1px;
+        color: var(--green);
+        flex: 0 0 auto;
+      }
+      footer {
+        padding: 18px 20px;
+        color: #87918a;
+        text-align: center;
+        font-size: 10px;
+      }
+      @media (max-width: 600px) {
+        .topbar {
+          height: 64px;
+          padding: 0 18px;
+        }
+        .local-note {
+          font-size: 0;
+          gap: 0;
+        }
+        .local-note i {
+          width: 17px;
+          height: 17px;
+        }
+        main {
+          width: min(100% - 28px, 920px);
+          margin: 42px auto 58px;
+        }
+        h1 {
+          font-size: 40px;
+        }
+        .intro p {
+          font-size: 13px;
+        }
+        .modebar {
+          padding: 12px 8px;
+        }
+        .mode-button {
+          min-height: 40px;
+          padding: 0 10px;
+          gap: 6px;
+          font-size: 11px;
+        }
+        .workspace-body {
+          padding: 16px;
+        }
+        .dropzone {
+          min-height: 210px;
+          padding: 18px;
+        }
+        .actions {
+          align-items: stretch;
+          flex-direction: column;
+        }
+        .convert-button {
+          width: 100%;
+        }
+        .limit-note {
+          text-align: center;
+        }
+        .download-link {
+          padding: 7px;
+          font-size: 0;
+        }
+        .download-link i {
+          width: 16px;
+          height: 16px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark"><i data-lucide="files"></i></span
+        ><span>Paperplane</span>
+      </div>
+      <div class="local-note">
+        <i data-lucide="shield-check"></i><span>Files stay on this device</span>
+      </div>
+    </header>
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <div class="eyebrow">A small file utility</div>
+        <h1 id="page-title">PDFs and images,<br />in the right format.</h1>
+        <p>
+          Turn PDF pages into crisp PNGs, or bring your images together in one
+          PDF.
+        </p>
+      </section>
+      <section class="workspace" aria-label="File converter">
+        <div class="modebar" role="group" aria-label="Conversion direction">
+          <button
+            class="mode-button"
+            id="pdf-mode"
+            type="button"
+            aria-pressed="true"
+          >
+            <i data-lucide="file-image"></i>PDF to images
+          </button>
+          <button
+            class="mode-button"
+            id="image-mode"
+            type="button"
+            aria-pressed="false"
+          >
+            <i data-lucide="images"></i>Images to PDF
+          </button>
+        </div>
+        <div class="workspace-body">
+          <input
+            class="file-input"
+            id="file-input"
+            type="file"
+            accept="application/pdf,.pdf"
+            multiple
+          />
+          <div
+            class="dropzone"
+            id="dropzone"
+            role="button"
+            tabindex="0"
+            aria-label="Choose files or drop them here"
+          >
+            <span class="upload-symbol"
+              ><i data-lucide="cloud-upload"></i
+            ></span>
+            <p class="drop-title" id="drop-title">Drop PDF files here</p>
+            <p class="drop-subtitle" id="drop-subtitle">
+              PDF documents, up to 50 MB each
+            </p>
+            <button class="browse-button" id="browse-button" type="button">
+              Choose files
+            </button>
+          </div>
+          <div class="selected" id="selected" hidden>
+            <div class="selected-heading">
+              <h2 id="selected-count">Selected files</h2>
+              <button class="text-button" id="clear-button" type="button">
+                Remove all
+              </button>
+            </div>
+            <div class="file-list" id="file-list"></div>
+          </div>
+          <div class="actions">
+            <span class="limit-note"
+              >Up to 50 MB per file · conversion runs in your browser</span
+            >
+            <button
+              class="convert-button"
+              id="convert-button"
+              type="button"
+              disabled
+            >
+              <i data-lucide="refresh-cw"></i
+              ><span id="convert-label">Convert to PNG</span>
+            </button>
+          </div>
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+          <section
+            class="results"
+            id="results"
+            aria-label="Converted files"
+            hidden
+          >
+            <div class="result-heading">
+              <h2>Ready to download</h2>
+              <button class="text-button" id="clear-results" type="button">
+                Clear
+              </button>
+            </div>
+            <div class="result-list" id="result-list"></div>
+          </section>
+        </div>
+      </section>
+      <p class="privacy">
+        <i data-lucide="lock-keyhole"></i
+        ><span
+          >Your files are opened and converted locally in this browser. They are
+          not uploaded to GitHub or stored online. For downloadable GitHub
+          Actions artifacts, add files to the repository's
+          <strong>input/</strong> folder and run the conversion workflow.</span
+        >
+      </p>
+    </main>
+    <footer>Paperplane · runs in your browser</footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.468.0/lucide.min.js"></script>
+    <script type="module">
+      import * as pdfjsLib from "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs";
+
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs";
+      const elements = {
+        pdfMode: document.querySelector("#pdf-mode"),
+        imageMode: document.querySelector("#image-mode"),
+        fileInput: document.querySelector("#file-input"),
+        dropzone: document.querySelector("#dropzone"),
+        browse: document.querySelector("#browse-button"),
+        dropTitle: document.querySelector("#drop-title"),
+        dropSubtitle: document.querySelector("#drop-subtitle"),
+        selected: document.querySelector("#selected"),
+        selectedCount: document.querySelector("#selected-count"),
+        fileList: document.querySelector("#file-list"),
+        clear: document.querySelector("#clear-button"),
+        convert: document.querySelector("#convert-button"),
+        convertLabel: document.querySelector("#convert-label"),
+        status: document.querySelector("#status"),
+        results: document.querySelector("#results"),
+        resultList: document.querySelector("#result-list"),
+        clearResults: document.querySelector("#clear-results"),
+      };
+      let mode = "pdf";
+      let files = [];
+      let objectUrls = [];
+      const maxFileSize = 50 * 1024 * 1024;
+      const imageTypes = [
+        "image/png",
+        "image/jpeg",
+        "image/webp",
+        "image/tiff",
+        "image/bmp",
+      ];
+
+      function setMode(nextMode) {
+        mode = nextMode;
+        const isPdf = mode === "pdf";
+        elements.pdfMode.setAttribute("aria-pressed", String(isPdf));
+        elements.imageMode.setAttribute("aria-pressed", String(!isPdf));
+        elements.fileInput.accept = isPdf
+          ? "application/pdf,.pdf"
+          : "image/png,image/jpeg,image/webp,image/tiff,image/bmp,.png,.jpg,.jpeg,.webp,.tif,.tiff,.bmp";
+        elements.dropTitle.textContent = isPdf
+          ? "Drop PDF files here"
+          : "Drop image files here";
+        elements.dropSubtitle.textContent = isPdf
+          ? "PDF documents, up to 50 MB each"
+          : "PNG, JPG, WEBP, TIFF or BMP, up to 50 MB each";
+        elements.convertLabel.textContent = isPdf
+          ? "Convert to PNG"
+          : "Convert to PDF";
+        files = [];
+        renderFiles();
+        clearResults();
+        setStatus("");
+      }
+
+      function setStatus(message, state = "") {
+        elements.status.textContent = message;
+        elements.status.className = `status ${state}`.trim();
+      }
+
+      function isSupported(file) {
+        return mode === "pdf"
+          ? file.type === "application/pdf" ||
+              file.name.toLowerCase().endsWith(".pdf")
+          : imageTypes.includes(file.type) ||
+              /\.(png|jpe?g|webp|tiff?|bmp)$/i.test(file.name);
+      }
+
+      function addFiles(fileList) {
+        const incoming = Array.from(fileList);
+        const rejected = incoming.filter(
+          (file) => !isSupported(file) || file.size > maxFileSize,
+        );
+        const accepted = incoming.filter(
+          (file) => isSupported(file) && file.size <= maxFileSize,
+        );
+        const known = new Set(
+          files.map((file) => `${file.name}:${file.size}:${file.lastModified}`),
+        );
+        files = [
+          ...files,
+          ...accepted.filter(
+            (file) =>
+              !known.has(`${file.name}:${file.size}:${file.lastModified}`),
+          ),
+        ];
+        renderFiles();
+        clearResults();
+        if (rejected.length)
+          setStatus(
+            `${rejected.length} file(s) were skipped. Check the selected format and 50 MB limit.`,
+            "error",
+          );
+        else setStatus(files.length ? `${files.length} file(s) ready.` : "");
+      }
+
+      function renderFiles() {
+        elements.fileList.replaceChildren();
+        elements.selected.hidden = files.length === 0;
+        elements.convert.disabled = files.length === 0;
+        elements.selectedCount.textContent = `${files.length} file${files.length === 1 ? "" : "s"} selected`;
+        files.forEach((file, index) => {
+          const row = document.createElement("div");
+          row.className = "file-row";
+          const icon = document.createElement("span");
+          icon.className = "file-icon";
+          icon.innerHTML = `<i data-lucide="${mode === "pdf" ? "file-text" : "image"}"></i>`;
+          const meta = document.createElement("div");
+          meta.className = "file-meta";
+          const name = document.createElement("div");
+          name.className = "file-name";
+          name.textContent = file.name;
+          const size = document.createElement("div");
+          size.className = "file-size";
+          size.textContent = formatSize(file.size);
+          meta.append(name, size);
+          const remove = document.createElement("button");
+          remove.className = "remove-button";
+          remove.type = "button";
+          remove.setAttribute("aria-label", `Remove ${file.name}`);
+          remove.innerHTML = '<i data-lucide="x"></i>';
+          remove.addEventListener("click", () => {
+            files = files.filter((_, fileIndex) => fileIndex !== index);
+            renderFiles();
+            setStatus(files.length ? `${files.length} file(s) ready.` : "");
+          });
+          row.append(icon, meta, remove);
+          elements.fileList.append(row);
+        });
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function formatSize(bytes) {
+        if (bytes < 1024 * 1024)
+          return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+      }
+
+      function clearResults() {
+        objectUrls.forEach((url) => URL.revokeObjectURL(url));
+        objectUrls = [];
+        elements.resultList.replaceChildren();
+        elements.results.hidden = true;
+      }
+
+      function showResults(outputs) {
+        clearResults();
+        outputs.forEach(({ name, blob }) => {
+          const url = URL.createObjectURL(blob);
+          objectUrls.push(url);
+          const row = document.createElement("div");
+          row.className = "result-row";
+          const check = document.createElement("span");
+          check.className = "result-check";
+          check.innerHTML = '<i data-lucide="check"></i>';
+          const meta = document.createElement("div");
+          meta.className = "file-meta";
+          const fileName = document.createElement("div");
+          fileName.className = "file-name";
+          fileName.textContent = name;
+          const fileSize = document.createElement("div");
+          fileSize.className = "file-size";
+          fileSize.textContent = formatSize(blob.size);
+          meta.append(fileName, fileSize);
+          const link = document.createElement("a");
+          link.className = "download-link";
+          link.href = url;
+          link.download = name;
+          link.innerHTML = '<i data-lucide="download"></i>Download';
+          link.setAttribute("aria-label", `Download ${name}`);
+          row.append(check, meta, link);
+          elements.resultList.append(row);
+        });
+        elements.results.hidden = false;
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      async function convertPdfFiles() {
+        const archive = new JSZip();
+        let pageCount = 0;
+        for (const file of files) {
+          const pdfDocument = await pdfjsLib.getDocument({
+            data: await file.arrayBuffer(),
+          }).promise;
+          for (
+            let pageNumber = 1;
+            pageNumber <= pdfDocument.numPages;
+            pageNumber += 1
+          ) {
+            const page = await pdfDocument.getPage(pageNumber);
+            const baseViewport = page.getViewport({ scale: 1 });
+            const scale = Math.min(
+              1.6,
+              2400 / Math.max(baseViewport.width, baseViewport.height),
+            );
+            const viewport = page.getViewport({ scale: Math.max(0.5, scale) });
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.ceil(viewport.width);
+            canvas.height = Math.ceil(viewport.height);
+            await page.render({
+              canvasContext: canvas.getContext("2d"),
+              viewport,
+            }).promise;
+            const blob = await new Promise((resolve) =>
+              canvas.toBlob(resolve, "image/png"),
+            );
+            if (!blob)
+              throw new Error(
+                `Could not render page ${pageNumber} from ${file.name}.`,
+              );
+            const safeName = file.name.replace(/\.pdf$/i, "");
+            archive.file(
+              `${safeName}-page-${String(pageNumber).padStart(3, "0")}.png`,
+              blob,
+            );
+            pageCount += 1;
+            setStatus(`Rendering page ${pageCount}...`);
+            canvas.width = 0;
+            canvas.height = 0;
+          }
+          await pdfDocument.destroy();
+        }
+        const blob = await archive.generateAsync({ type: "blob" });
+        return [{ name: "converted-pages.zip", blob }];
+      }
+
+      function loadImage(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          const image = new Image();
+          image.onload = () => {
+            resolve(image);
+          };
+          image.onerror = () => {
+            reject(new Error(`Could not read ${file.name}.`));
+          };
+          reader.onerror = () =>
+            reject(new Error(`Could not read ${file.name}.`));
+          reader.onload = () => {
+            image.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function convertImages() {
+        let pdf = null;
+        for (let index = 0; index < files.length; index += 1) {
+          const file = files[index];
+          const image = await loadImage(file);
+          const width = (image.naturalWidth * 25.4) / 96;
+          const height = (image.naturalHeight * 25.4) / 96;
+          const orientation = width > height ? "landscape" : "portrait";
+          if (!pdf)
+            pdf = new window.jspdf.jsPDF({
+              unit: "mm",
+              format: [width, height],
+              orientation,
+              compress: true,
+            });
+          else pdf.addPage([width, height], orientation);
+          pdf.addImage(image, "PNG", 0, 0, width, height, undefined, "FAST");
+          setStatus(`Adding image ${index + 1} of ${files.length}...`);
+        }
+        const outputName =
+          files.length === 1
+            ? `${files[0].name.replace(/\.[^.]+$/, "")}.pdf`
+            : "converted-images.pdf";
+        return [{ name: outputName, blob: pdf.output("blob") }];
+      }
+
+      elements.pdfMode.addEventListener("click", () => setMode("pdf"));
+      elements.imageMode.addEventListener("click", () => setMode("image"));
+      elements.browse.addEventListener("click", (event) => {
+        event.stopPropagation();
+        elements.fileInput.click();
+      });
+      elements.dropzone.addEventListener("click", (event) => {
+        if (event.target !== elements.browse) elements.fileInput.click();
+      });
+      elements.dropzone.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          elements.fileInput.click();
+        }
+      });
+      elements.fileInput.addEventListener("change", () => {
+        addFiles(elements.fileInput.files);
+        elements.fileInput.value = "";
+      });
+      elements.clear.addEventListener("click", () => {
+        files = [];
+        renderFiles();
+        setStatus("");
+      });
+      elements.clearResults.addEventListener("click", () => clearResults());
+      ["dragenter", "dragover"].forEach((eventName) =>
+        elements.dropzone.addEventListener(eventName, (event) => {
+          event.preventDefault();
+          elements.dropzone.classList.add("dragging");
+        }),
+      );
+      ["dragleave", "drop"].forEach((eventName) =>
+        elements.dropzone.addEventListener(eventName, (event) => {
+          event.preventDefault();
+          elements.dropzone.classList.remove("dragging");
+        }),
+      );
+      elements.dropzone.addEventListener("drop", (event) =>
+        addFiles(event.dataTransfer.files),
+      );
+      elements.convert.addEventListener("click", async () => {
+        elements.convert.disabled = true;
+        setStatus(
+          mode === "pdf"
+            ? "Starting PDF conversion..."
+            : "Starting image conversion...",
+        );
+        try {
+          const outputs =
+            mode === "pdf" ? await convertPdfFiles() : await convertImages();
+          showResults(outputs);
+          setStatus("Conversion complete.", "success");
+        } catch (error) {
+          setStatus(
+            error instanceof Error
+              ? error.message
+              : "Conversion failed. Try another file.",
+            "error",
+          );
+        } finally {
+          elements.convert.disabled = files.length === 0;
+        }
+      });
+      if (window.lucide) window.lucide.createIcons();
+    </script>
+  </body>
+</html>
