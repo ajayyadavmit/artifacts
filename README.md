@@ -1,22 +1,11 @@
-# GitHub Actions Artifacts: Beginner's Practical Demo
+# GitHub Actions Artifacts
 
-This small project teaches you what GitHub Actions artifacts are, how to create them, how to download them, and when they are useful.
+what GitHub Actions artifacts are, how to create them, how to download them.
 
 You do not need to install Python on your computer to run the workflow. GitHub Actions installs Python on its hosted runner.
 
-## 1. What you will learn
 
-When you run this workflow, GitHub Actions will:
-
-1. Download the files in your repository.
-2. Set up Python 3.12 on a temporary GitHub-hosted runner.
-3. Run `generate_report.py`.
-4. Generate four files in an `output/` folder.
-5. Upload that folder as an artifact named `student-reports`.
-
-You can then download the artifact ZIP from the workflow run page.
-
-## 2. Project structure
+## Project structure
 
 Create this exact structure in your GitHub repository:
 
@@ -31,7 +20,7 @@ github-artifact-demo/
 
 The `output/` folder is created automatically when the Python program runs. You do not need to create or commit it beforehand.
 
-## 3. Files in this project
+##  Files in this project
 
 ### `generate_report.py`
 
@@ -75,7 +64,7 @@ Important settings:
 | `retention-days: 7` | Keeps the artifact for seven days |
 
 
-## 5. Run the workflow
+## Run the workflow
 
 1. Open your repository on GitHub.
 2. Select the **Actions** tab.
@@ -87,7 +76,7 @@ Important settings:
 
 **Important:** GitHub only discovers workflow YAML files placed inside `.github/workflows/`. A YAML file in the repository root will not be treated as a workflow.
 
-## 6. Download the artifact
+## Download the artifact
 
 1. Open the completed workflow run.
 2. Go to its summary page.
@@ -109,7 +98,7 @@ student-reports.zip
 
 The downloaded artifact is a ZIP archive. It is not a new commit and does not add these generated files to your repository.
 
-## 7. Understand the difference: artifacts, logs, and commits
+## Understand the difference: artifacts, logs, and commits
 
 | Feature | Purpose | Example |
 |---|---|---|
@@ -120,7 +109,7 @@ The downloaded artifact is a ZIP archive. It is not a new commit and does not ad
 An artifact is useful when you want to retrieve a generated file without adding it to your Git repository. Otherwise you have to create an ISSUE and then COMMIT. 
 
 
-## 8. What does `retention-days: 7` mean?
+##  What does `retention-days: 7` mean?
 
 ```yaml
 retention-days: 7
@@ -130,7 +119,7 @@ This asks GitHub to retain the artifact for seven days. After the retention peri
 
 Artifacts are not a permanent backup or database. For long-term storage, use a repository commit, release, or suitable external storage service.
 
-## 9. Experiment with the workflow
+## Experiment with the workflow
 
 
 ### Experiment A: Change the artifact name
@@ -144,7 +133,7 @@ name: student-reports
 to:
 
 ```yaml
-name: my-first-artifact
+name: artifact-1
 ```
 
 Run the workflow again. The artifact will have the new name.
@@ -174,7 +163,7 @@ Run the workflow again. The Python program will still generate all four files on
 
 
 
-## 10. Common questions
+## Common questions
 
 ### Does an artifact change my GitHub repository?
 
